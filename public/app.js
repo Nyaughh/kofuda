@@ -4,7 +4,8 @@ const REPO = "Nyaughh/kofuda";
 // group: the heading the card sits under. source: where its data comes from
 // ("lastfm", "none", or GitHub when absent). tz: the card takes a time zone.
 // field: the card has an input of its own, and shows sample data until that is
-// filled in. previews: several small images in place of one.
+// filled in; with also: true the input adds to the card instead. previews:
+// several small images in place of one.
 const CARDS = [
   { group: "GitHub", id: "stats", name: "Stats", about: "Stars, commits, pull requests, issues and a grade", alt: "GitHub stats" },
   { group: "GitHub", id: "languages", name: "Languages", about: "Across your public repositories", alt: "Most used languages" },
@@ -22,10 +23,12 @@ const CARDS = [
   { group: "GitHub", id: "releases", name: "Releases", about: "Newest releases across your repositories", alt: "Latest releases" },
   { group: "GitHub", id: "starred", name: "Starred", about: "What you starred most recently", alt: "Recently starred" },
   { group: "GitHub", id: "contributed", name: "Contributed to", about: "Other people's repositories you worked in this year", alt: "Contributed to" },
-  { group: "GitHub", id: "repo", name: "Repo", about: "Any repository, most starred by default", alt: "Repository" },
+  { group: "GitHub", id: "repo", name: "Repo", about: "Any repository, most starred by default. Shows its GitHub description, or one you write here", alt: "Repository", field: { param: "desc", label: "Your own description", placeholder: "", also: true } },
   { group: "Music", id: "lastfm", name: "Now playing", about: "Current or last track from Last.fm, with its album cover", alt: "Now playing on Last.fm", source: "lastfm" },
   { group: "Music", id: "artists", name: "Artists", about: "Most played artists on Last.fm this week", alt: "Most played artists", source: "lastfm" },
-  { group: "Music", id: "tracks", name: "Tracks", about: "Most played tracks on Last.fm this week", alt: "Most played tracks", source: "lastfm" },
+  { group: "Music", id: "faces", path: "artists", extra: { style: "images" }, name: "Artists with pictures", about: "The same artists as names beside their pictures", alt: "Most played artists", source: "lastfm" },
+  { group: "Music", id: "tracks", name: "Tracks", about: "Most played tracks on Last.fm this week, with album covers. Add covers=0 for plain rows", alt: "Most played tracks", source: "lastfm" },
+  { group: "Elsewhere", id: "ima", name: "Right now", about: "The music, game and app you have open, from ima. Add range=today, week or month for time per app", alt: "What I am doing right now", field: { param: "user", label: "ima handle", placeholder: "your-handle" } },
   { group: "Elsewhere", id: "posts", name: "Posts", about: "Newest posts from an RSS or Atom feed", alt: "Latest posts", field: { param: "feed", label: "Feed address", placeholder: "https://your-blog/rss.xml" } },
   { group: "Elsewhere", id: "wakatime", name: "Coding time", about: "Time per language from WakaTime, when your stats are public", alt: "Coding time", field: { param: "user", label: "WakaTime username", placeholder: "your-name" } },
   { group: "Elsewhere", id: "steam", name: "Steam", about: "What you are playing and your last two weeks, when game details are public", alt: "Recently played on Steam", field: { param: "user", label: "Steam profile name or number", placeholder: "your-profile-name" } },
@@ -54,7 +57,7 @@ function cardUrl(card, { absolute = false } = {}) {
     if (name && state.lastfmEnabled) p.set("user", name);
     else if (absolute) p.set("user", state.lastfm || "your-lastfm-name");
     else p.set("demo", "1");
-  } else if (card.field) {
+  } else if (card.field && !card.field.also) {
     // A card with its own input shows sample data until the input is filled in.
     const value = state.fields[card.id] ?? card.field.value ?? "";
     if (value) p.set(card.field.param, value);
@@ -63,6 +66,7 @@ function cardUrl(card, { absolute = false } = {}) {
   } else if (card.source !== "none") {
     p.set("user", state.user);
   }
+  if (card.field?.also && state.fields[card.id]) p.set(card.field.param, state.fields[card.id]);
   if (card.tz && state.tz) p.set("tz", state.tz);
   for (const [k, v] of Object.entries(card.extra || {})) p.set(k, v);
   p.set("theme", state.theme);
@@ -106,7 +110,7 @@ function render() {
   const dark = isDark(state.themes[state.theme]?.bg);
   for (const card of CARDS) {
     const el = $(`[data-card="${card.id}"]`);
-    const show = ready || Boolean(card.source) || Boolean(card.field);
+    const show = ready || Boolean(card.source) || Boolean(card.field && !card.field.also);
     const urls = card.previews ? card.previews.map((metric) => cardUrl({ ...card, extra: { metric } })) : [cardUrl(card)];
     el.querySelectorAll(".preview img").forEach((img, i) => {
       if (show && img.getAttribute("src") !== urls[i]) img.src = urls[i];

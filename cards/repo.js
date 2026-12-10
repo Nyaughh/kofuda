@@ -23,7 +23,10 @@ function wrap(text, maxPx, size) {
 
 export function repoCard(repo, t, q = {}) {
   const W = 400;
-  const lines = repo.description ? wrap(repo.description, W - PAD * 2, 13) : [];
+  // desc= gives the card its own description, for a repository without one
+  // on GitHub or to say it differently; desc=0 leaves it out.
+  const about = q.desc === "0" ? "" : String(q.desc || repo.description || "").trim().slice(0, 200);
+  const lines = about ? wrap(about, W - PAD * 2, 13) : [];
   const footY = 68 + lines.length * 19 + (lines.length ? 8 : 0);
   const H = footY + 24;
   const lang = repo.primaryLanguage;

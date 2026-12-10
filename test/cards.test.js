@@ -1,16 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { GET } from "../api/[card].js";
+import { sameName } from "../lib/art.js";
 import { fetchPublicText } from "../lib/fetch.js";
+import { nowRows, parseImaHandle, seen, span, totalRows } from "../lib/ima.js";
 import { listCard } from "../lib/list.js";
 import { iconSlug, parseSteam } from "../lib/outside.js";
 import { ROUTES } from "../lib/routes.js";
 import { parseFeed, parseItems, postLink } from "../lib/rss.js";
 import { resolveTheme } from "../lib/themes.js";
 import { weekGrid } from "../lib/time.js";
+import { artistFacesCard } from "../cards/artists.js";
 import { habitsCard } from "../cards/habits.js";
 import { languagesCard } from "../cards/languages.js";
 import { pillCard } from "../cards/pill.js";
+import { repoCard } from "../cards/repo.js";
 import { stackCard } from "../cards/stack.js";
 import { yearsCard } from "../cards/years.js";
 
@@ -140,6 +144,66 @@ test("languages can carry another heading", () => {
   const svg = languagesCard({ langs: [{ name: "Rust", color: "#dea584", size: 3 }] }, t, {}, { title: "Languages by Commits" });
   assert.match(svg, /Languages by Commits/);
   assert.match(svg, /100\.00%/);
+});
+
+test("list rows can lead with a picture, and fall back to a tile without one", () => {
+  const svg = listCard({ t, title: "Tracks", thumbs: true, empty: "", rows: [{ icon: "note", text: "One", art: "data:image/png;base64,AAAA" }, { icon: "note", text: "Two", art: null }] });
+  assert.equal(svg.match(/<image /g).length, 1);
+  assert.match(svg, /href="data:image\/png;base64,AAAA"[^>]*clip-path="url\(#th\)"/);
+  assert.match(svg, /<clipPath id="th" clipPathUnits="objectBoundingBox">/);
+  assert.match(svg, /<rect x="24" y="92.5" width="26" height="26" rx="4"/);
+  assert.match(svg, /height="138"/);
+});
+
+test("artists can be shown as names beside pictures, with no bar or counts", () => {
+  const artists = [{ name: "Anri", plays: 9, art: "data:image/jpeg;base64,BBBB" }, { name: "taeko", plays: 4, art: null }, { name: "Silent", plays: 0 }];
+  const svg = artistFacesCard(artists, t, {}, "Last 7 days");
+  assert.equal(svg.match(/<image /g).length, 1);
+  assert.match(svg, />Anri</);
+  assert.match(svg, /text-anchor="middle">T</);
+  assert.doesNotMatch(svg, /Silent|>9<|>4</);
+  assert.match(artistFacesCard([], t), /Nothing scrobbled/);
+});
+
+test("names match across case, accents and punctuation, and nothing else", () => {
+  assert.ok(sameName("Beyoncé", "beyonce"));
+  assert.ok(sameName("AC/DC", "ac dc"));
+  assert.ok(!sameName("Anri", "Anri Kumaki"));
+  assert.ok(!sameName("", ""));
+});
+
+test("a repo card takes its own description, or none", () => {
+  const repo = { name: "kofuda", description: "From GitHub", stargazerCount: 2, forkCount: 0, primaryLanguage: null };
+  assert.match(repoCard(repo, t), />From GitHub</);
+  assert.match(repoCard(repo, t, { desc: "Written here" }), />Written here</);
+  assert.doesNotMatch(repoCard(repo, t, { desc: "Written here" }), /From GitHub/);
+  assert.doesNotMatch(repoCard(repo, t, { desc: "0" }), /From GitHub/);
+  assert.match(repoCard({ ...repo, description: null }, t, { desc: "Written here" }), />Written here</);
+});
+
+test("ima activity becomes rows: music first, then how long the rest has run", () => {
+  const at = 1_800_000_000_000;
+  const now = {
+    online: true,
+    lastSeen: at,
+    at,
+    activities: [
+      { category: "app", name: "Editor", title: null, detail: null, start: at - 75 * 60000, end: null },
+      { category: "music", name: "Player", title: "Song", detail: "Singer", start: at - 60000, end: null },
+      { category: "game", name: "Done", title: null, detail: null, start: at - 60000, end: at },
+    ],
+  };
+  assert.deepEqual(nowRows(now), [
+    { icon: "note", text: "Song · Singer", note: "Player" },
+    { icon: "app", text: "Editor", note: "for 1h 15m" },
+  ]);
+  assert.equal(seen(now), "");
+  assert.match(seen({ online: false, lastSeen: Date.now() - 3 * 3600000 }), /^Last seen 3h ago$/);
+  assert.equal(span(0), "under 1m");
+  assert.equal(span(120 * 60000), "2h");
+  assert.deepEqual(totalRows({ apps: [{ category: "app", name: "A", ms: 60000 }, { category: "game", name: "B", ms: 3600000 }] }).map((r) => r.text), ["B", "A"]);
+  assert.equal(parseImaHandle({ user: "@Aarin" }), "aarin");
+  assert.throws(() => parseImaHandle({ user: "a/b" }), /ima handle/);
 });
 
 test("every route can be drawn, and unknown addresses get a card, not an error", async () => {

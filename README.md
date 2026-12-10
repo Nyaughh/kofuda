@@ -24,7 +24,7 @@ dependencies, one small Vercel project.
 | Releases | `/api/releases?user=you` | Newest releases across your repositories |
 | Starred | `/api/starred?user=you` | What you starred most recently |
 | Contributed to | `/api/contributed?user=you` | Other people's repositories you worked in this year, most starred first |
-| Repo | `/api/repo?user=you&repo=name` | One repository: description, language, stars, forks |
+| Repo | `/api/repo?user=you&repo=name` | One repository: description, language, stars, forks. `desc=Your words` writes the description yourself |
 
 ### Music
 
@@ -32,7 +32,8 @@ dependencies, one small Vercel project.
 | --- | --- | --- |
 | Now playing | `/api/lastfm?user=your-lastfm-name` | Your current or last Last.fm track, with its cover |
 | Artists | `/api/artists?user=your-lastfm-name` | Most played Last.fm artists, in the same layout as languages |
-| Tracks | `/api/tracks?user=your-lastfm-name` | Most played Last.fm tracks |
+| Artists with pictures | `/api/artists?user=your-lastfm-name&style=images` | The same artists as names beside their pictures: no bar, no counts |
+| Tracks | `/api/tracks?user=your-lastfm-name` | Most played Last.fm tracks, each with its album cover |
 
 ### Elsewhere
 
@@ -40,6 +41,7 @@ No keys needed; each reads the site's public data.
 
 | Card | URL | Shows |
 | --- | --- | --- |
+| Right now | `/api/ima?user=your-handle` | The music, game and app you have open, from [ima](https://ima.lh3k.dev). `range=today`, `week` or `month` shows time per app instead, when your history is shared |
 | Posts | `/api/posts?feed=https://your-blog/rss.xml` | Newest posts from an RSS or Atom feed. `devto=name` and `medium=name` are shortcuts |
 | Coding time | `/api/wakatime?user=your-name` | Time per language from WakaTime, when your stats are public there |
 | Steam | `/api/steam?user=your-profile-name` | What you are playing now and over the last two weeks. `user` is the end of your profile address: a custom name or a 17-digit number. Games show only when your game details are public |
@@ -87,7 +89,7 @@ address and the card opens your newest post or release:
 
 | Parameter | What it does |
 | --- | --- |
-| `user` | GitHub username. On the Last.fm, WakaTime and Steam cards, your name there. `username` also works |
+| `user` | GitHub username. On the Last.fm, WakaTime, Steam and ima cards, your name there. `username` also works |
 | `theme` | One of the themes above |
 | `title` | Set the card heading, e.g. `title=Numbers`. Works on every card |
 | `bg` | A hex colour, or `transparent` |
@@ -102,11 +104,13 @@ address and the card opens your newest post or release:
 | `metric` `label` | Pill: which number to show, and the words before it |
 | `icons` | Tech stack: a comma list of names, up to 24. `node`, `ts`, `postgres` and similar short names work |
 | `feed` `devto` `medium` | Posts: an https feed address, or a dev.to or Medium username |
-| `style` `range` | Heatmap: `style=3d` draws it as columns with your streaks beside it; `range=year` widens that to the whole year |
+| `style` `range` | Heatmap: `style=3d` draws it as columns with your streaks beside it; `range=year` widens that to the whole year. Artists: `style=images` shows pictures instead of the bar |
+| `covers=0` | Tracks: plain rows without album covers |
+| `desc` | Repo: your own description in place of the one on GitHub, or `desc=0` for none |
 | `tz` | Local time, commit clock and commit habits: an IANA time zone such as `Asia/Kolkata` |
 | `label` `sleep` | Local time: the place name to show, and sleeping hours such as `sleep=1-9` or `sleep=off` |
 | `period` | Artists and tracks: `7day`, `1month`, `3month`, `6month`, `12month` or `overall` |
-| `range` | Coding time: `last_7_days`, `last_30_days`, `last_6_months`, `last_year` or `all_time` |
+| `range` | Coding time: `last_7_days`, `last_30_days`, `last_6_months`, `last_year` or `all_time`. Right now: `today`, `week` or `month` |
 | `days` | Activity: how far back to chart, 7 to 90 |
 | `repo` | Repo: which repository. Defaults to your most starred |
 
@@ -126,6 +130,7 @@ address and the card opens your newest post or release:
 | `LASTFM_API_KEY` | no | Enables the Last.fm cards |
 | `DEFAULT_USER` | no | Used when a URL has no `user`, and whose cards the site shows. Set it to yourself on a fork |
 | `DEFAULT_LASTFM_USER` | no | Same, for the Last.fm card |
+| `DEFAULT_IMA_USER`, `IMA_HOST` | no | The ima handle used when a URL has no `user`, and the ima server to read from when it is not ima.lh3k.dev |
 | `DEFAULT_TZ` | no | Time zone used when a URL has no `tz`, and on the site |
 | `ALLOWED_USERS` | no | Comma list of GitHub usernames. When set, everyone else is refused |
 
