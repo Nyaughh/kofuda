@@ -23,7 +23,7 @@ const CARDS = [
   { group: "GitHub", id: "releases", name: "Releases", about: "Newest releases across your repositories", alt: "Latest releases" },
   { group: "GitHub", id: "starred", name: "Starred", about: "What you starred most recently", alt: "Recently starred" },
   { group: "GitHub", id: "contributed", name: "Contributed to", about: "Other people's repositories you worked in this year", alt: "Contributed to" },
-  { group: "GitHub", id: "repo", name: "Repo", about: "Any repository, most starred by default. Shows its GitHub description, or one you write here", alt: "Repository", field: { param: "desc", label: "Your own description", placeholder: "", also: true } },
+  { group: "GitHub", id: "repo", name: "Repo", about: "Any repository, most starred by default. Shows its GitHub description, or one you write here", alt: "Repository", field: { param: "desc", label: "Your own description", placeholder: "A line about this repository", also: true } },
   { group: "Music", id: "lastfm", name: "Now playing", about: "Current or last track from Last.fm, with its album cover", alt: "Now playing on Last.fm", source: "lastfm" },
   { group: "Music", id: "artists", name: "Artists", about: "Most played artists on Last.fm this week", alt: "Most played artists", source: "lastfm" },
   { group: "Music", id: "faces", path: "artists", extra: { style: "images" }, name: "Artists with pictures", about: "The same artists as names beside their pictures", alt: "Most played artists", source: "lastfm" },
