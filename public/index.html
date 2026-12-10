@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fcf1f4">
+<title>kofuda · stat cards for your GitHub README</title>
+<meta name="description" content="Stats, languages, streaks, your latest push, a commit clock, a ticking local time and your current Last.fm song as README cards. Use this instance or host your own on Vercel.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <a class="name" href="/">kofuda</a>
+  <nav>
+    <a href="#host">Host your own</a>
+    <a href="#options">Options</a>
+    <a data-repo-link href="#">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<section class="intro">
+  <h1>Stat cards for your GitHub README.</h1>
+  <p>Eleven cards served from one small Vercel project, cached so they load every time. Use this instance or host your own.</p>
+</section>
+
+<form class="controls" id="controls" aria-label="Card settings">
+  <label>GitHub username
+    <input id="user" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="39" placeholder="octocat">
+  </label>
+  <label>Last.fm username
+    <input id="lastfm" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="15" placeholder="optional">
+  </label>
+  <label>Time zone
+    <input id="tz" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="Europe/London">
+  </label>
+  <label>Theme
+    <select id="theme"></select>
+  </label>
+  <label class="check"><input type="checkbox" id="opt-border" checked> Border</label>
+  <label class="check"><input type="checkbox" id="opt-transparent"> Transparent</label>
+</form>
+
+<section id="cards" aria-live="polite"></section>
+
+<section id="readme">
+  <h2>Whole profile</h2>
+  <p>All of the above, laid out for a profile README.</p>
+  <div class="code block"><pre><code id="readme-code"></code></pre><button class="copy" type="button">Copy</button></div>
+</section>
+
+<section id="host">
+  <h2>Host your own</h2>
+  <p>Free on Vercel's hobby plan, and your cards never share anyone else's rate limit.</p>
+  <ol>
+    <li>Create a <a href="https://github.com/settings/tokens/new?description=kofuda" rel="noopener">GitHub token</a> with no scopes. It only reads public data.</li>
+    <li><a data-deploy-link href="#">Deploy to Vercel</a> and set it as <code>GITHUB_TOKEN</code>.</li>
+    <li>For the Last.fm card, add a free <a href="https://www.last.fm/api/account/create" rel="noopener">Last.fm API key</a> as <code>LASTFM_API_KEY</code>.</li>
+    <li>Use your own <code>your-project.vercel.app</code> in the snippets. Set <code>ALLOWED_USERS</code> to your username to serve only yourself.</li>
+  </ol>
+</section>
+
+<section id="options">
+  <h2>Options</h2>
+  <p>Query parameters for any card URL.</p>
+  <div class="table">
+  <table>
+    <tbody>
+      <tr><td><code>user</code></td><td>GitHub username. Last.fm username on the Last.fm card.</td></tr>
+      <tr><td><code>theme</code></td><td>One of the themes in the list above.</td></tr>
+      <tr><td><code>title</code></td><td>Set the card heading, for example <code>title=Numbers</code>. Works on every card.</td></tr>
+      <tr><td><code>bg</code></td><td>Background as a hex colour, or <code>transparent</code>.</td></tr>
+      <tr><td><code>title_color</code> <code>accent</code> <code>text_color</code> <code>muted_color</code> <code>border_color</code> <code>soft_color</code></td><td>Override one colour. Hex, no <code>#</code>.</td></tr>
+      <tr><td><code>hide_border=1</code></td><td>Remove the border.</td></tr>
+      <tr><td><code>radius</code></td><td>Corner radius, 0 to 40.</td></tr>
+      <tr><td><code>hide_rank=1</code></td><td>Stats: remove the grade ring.</td></tr>
+      <tr><td><code>count</code> <code>hide</code></td><td>Languages and artists: how many to show (1 to 10). Languages: a comma list to leave out.</td></tr>
+      <tr><td><code>days</code></td><td>Activity: how far back to chart, 7 to 90.</td></tr>
+      <tr><td><code>tz</code></td><td>Local time and commit clock: an IANA time zone such as <code>Asia/Kolkata</code>.</td></tr>
+      <tr><td><code>label</code> <code>sleep</code></td><td>Local time: the place name to show, and sleeping hours such as <code>sleep=1-9</code> or <code>sleep=off</code>.</td></tr>
+      <tr><td><code>period</code></td><td>Artists: <code>7day</code>, <code>1month</code>, <code>3month</code>, <code>6month</code>, <code>12month</code> or <code>overall</code>.</td></tr>
+      <tr><td><code>repo</code></td><td>Repo: which repository. Defaults to your most starred.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>MIT licensed. Cards refresh hourly, the song every 30 seconds.</span>
+  <a data-repo-link href="#">Source</a>
+</footer>
+
+<script src="/app.js" type="module"></script>
+</body>
+</html>
