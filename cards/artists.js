@@ -2,7 +2,7 @@ import { card, comma, PAD } from "../lib/card.js";
 import { shareBar } from "../lib/sharebar.js";
 
 // Artists have no colour of their own, so they take steps of the accent.
-const STEPS = [1, 0.82, 0.66, 0.52, 0.4, 0.3, 0.24, 0.19, 0.15, 0.12];
+export const STEPS = [1, 0.82, 0.66, 0.52, 0.4, 0.3, 0.24, 0.19, 0.15, 0.12];
 
 export function artistsCard(artists, t, q = {}, period = "") {
   const W = 340;

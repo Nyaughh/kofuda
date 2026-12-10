@@ -26,9 +26,8 @@ createServer(async (req, res) => {
   try {
     const api = url.pathname.match(/^\/api\/([\w-]+)\/?$/);
     if (api) {
-      const file = join(root, "api", `${api[1]}.js`);
-      if (!existsSync(file)) return res.writeHead(404).end("not found");
-      const { GET } = await import(pathToFileURL(file).href);
+      // One function serves every card, as on Vercel.
+      const { GET } = await import(pathToFileURL(join(root, "api", "[card].js")).href);
       const out = await GET(new Request(url));
       // Vercel's CDN consumes the caching directives; locally nothing should cache.
       res.writeHead(out.status, { ...Object.fromEntries(out.headers), "cache-control": "no-store" });

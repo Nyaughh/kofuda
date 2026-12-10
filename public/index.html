@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fcf1f4">
 <title>kofuda · stat cards for your GitHub README</title>
-<meta name="description" content="Stats, languages, streaks, your latest push, a commit clock, a ticking local time and your current Last.fm song as README cards. Use this instance or host your own on Vercel.">
+<meta name="description" content="Stats, languages, streaks, your latest push, pull requests, posts, a commit clock, a ticking local time and your current Last.fm song as README cards. Use this instance or host your own on Vercel.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="kofuda">
 <meta property="og:title" content="kofuda · stat cards for your GitHub README">
@@ -32,7 +32,7 @@
 <main>
 <section class="intro">
   <h1>Stat cards for your GitHub README.</h1>
-  <p>Twelve cards served from one small Vercel project, cached so they load every time. Use this instance or host your own.</p>
+  <p>Cards served from one small Vercel project, cached so they load every time. Use this instance or host your own.</p>
 </section>
 
 <form class="controls" id="controls" aria-label="Card settings">
@@ -77,7 +77,7 @@
   <div class="table">
   <table>
     <tbody>
-      <tr><td><code>user</code></td><td>GitHub username. Last.fm username on the Last.fm card.</td></tr>
+      <tr><td><code>user</code></td><td>GitHub username. On the Last.fm, WakaTime and Steam cards, your name there. For Steam that is the end of your profile address, a custom name or a 17-digit number.</td></tr>
       <tr><td><code>theme</code></td><td>One of the themes in the list above.</td></tr>
       <tr><td><code>title</code></td><td>Set the card heading, for example <code>title=Numbers</code>. Works on every card.</td></tr>
       <tr><td><code>bg</code></td><td>Background as a hex colour, or <code>transparent</code>.</td></tr>
@@ -85,12 +85,19 @@
       <tr><td><code>hide_border=1</code></td><td>Remove the border.</td></tr>
       <tr><td><code>radius</code></td><td>Corner radius, 0 to 40.</td></tr>
       <tr><td><code>hide_rank=1</code></td><td>Stats: remove the grade ring.</td></tr>
-      <tr><td><code>count</code> <code>hide</code></td><td>Languages and artists: how many to show (1 to 10). Languages: a comma list to leave out.</td></tr>
+      <tr><td><code>count</code> <code>hide</code></td><td>Languages, artists and coding time: how many to show (1 to 10). Lists: how many rows (1 to 8). Languages: a comma list to leave out.</td></tr>
+      <tr><td><code>by=commits</code></td><td>Languages: weigh them by the last year's commits, not by bytes of code.</td></tr>
+      <tr><td><code>open=1</code></td><td>Lists: answer with a redirect to the first row, not the picture. Use it as the link around the image, and <code>open=2</code> for the second row.</td></tr>
+      <tr><td><code>external=1</code></td><td>Pull requests: only ones merged into other people's repositories.</td></tr>
+      <tr><td><code>metric</code> <code>label</code></td><td>Pills: which number to show, and the words before it.</td></tr>
+      <tr><td><code>icons</code></td><td>Tech stack: a comma list of names such as <code>react,typescript,docker</code>, up to 24.</td></tr>
+      <tr><td><code>feed</code> <code>devto</code> <code>medium</code></td><td>Posts: an https feed address, or a dev.to or Medium username.</td></tr>
       <tr><td><code>days</code></td><td>Activity: how far back to chart, 7 to 90.</td></tr>
       <tr><td><code>style</code> <code>range</code></td><td>Heatmap: <code>style=3d</code> draws it as columns with your streaks beside it, and <code>range=year</code> widens that to the whole year.</td></tr>
-      <tr><td><code>tz</code></td><td>Local time and commit clock: an IANA time zone such as <code>Asia/Kolkata</code>.</td></tr>
+      <tr><td><code>tz</code></td><td>Local time, commit clock and commit habits: an IANA time zone such as <code>Asia/Kolkata</code>.</td></tr>
       <tr><td><code>label</code> <code>sleep</code></td><td>Local time: the place name to show, and sleeping hours such as <code>sleep=1-9</code> or <code>sleep=off</code>.</td></tr>
-      <tr><td><code>period</code></td><td>Artists: <code>7day</code>, <code>1month</code>, <code>3month</code>, <code>6month</code>, <code>12month</code> or <code>overall</code>.</td></tr>
+      <tr><td><code>period</code></td><td>Artists and tracks: <code>7day</code>, <code>1month</code>, <code>3month</code>, <code>6month</code>, <code>12month</code> or <code>overall</code>.</td></tr>
+      <tr><td><code>range</code></td><td>Coding time: <code>last_7_days</code>, <code>last_30_days</code>, <code>last_6_months</code>, <code>last_year</code> or <code>all_time</code>.</td></tr>
       <tr><td><code>repo</code></td><td>Repo: which repository. Defaults to your most starred.</td></tr>
     </tbody>
   </table>

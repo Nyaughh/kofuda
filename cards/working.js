@@ -1,14 +1,6 @@
 import { card, esc, PAD, truncate } from "../lib/card.js";
 import { icon } from "../lib/icons.js";
-
-function ago(ms) {
-  const mins = Math.max(1, Math.round((Date.now() - ms) / 60000));
-  if (mins < 60) return `${mins}m ago`;
-  const hours = Math.round(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.round(hours / 24);
-  return days < 30 ? `${days}d ago` : `${Math.round(days / 30)}mo ago`;
-}
+import { ago } from "../lib/time.js";
 
 export function workingCard(push, t, q = {}) {
   const W = 460;
