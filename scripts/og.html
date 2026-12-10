@@ -1,0 +1,85 @@
+<!doctype html>
+<!--
+  The link-preview image, public/og.png. Open this page at 1200x630 and take a
+  screenshot (see scripts/og.sh). The cards on it are fetched live.
+-->
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #fcf1f4; }
+  body { font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #2b2226; position: relative; }
+  canvas { position: absolute; inset: 0; }
+  .copy { position: absolute; left: 80px; top: 0; bottom: 0; width: 500px; display: flex; flex-direction: column; justify-content: center; }
+  .name { display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 600; }
+  .name i { width: 30px; height: 30px; border-radius: 7px; background: #f078a6; }
+  h1 { margin: 34px 0 0; font-size: 62px; line-height: 1.08; font-weight: 600; letter-spacing: -0.02em; }
+  p { margin: 28px 0 0; font-size: 26px; color: #7d6a71; }
+  .cards { position: absolute; left: 680px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 20px; }
+  .cards img { display: block; width: 440px; }
+</style>
+<canvas width="1200" height="630"></canvas>
+<div class="copy">
+  <div class="name"><i></i>kofuda</div>
+  <h1>Stat cards for your GitHub README.</h1>
+  <p>kofuda.lh3k.dev</p>
+</div>
+<div class="cards">
+  <img src="https://kofuda.lh3k.dev/api/stats?user=Nyaughh&theme=cute" alt="">
+  <img src="https://kofuda.lh3k.dev/api/lastfm?theme=cute" alt="">
+</div>
+<script>
+// A glow coming in from past each end in slow rings, under film grain. The
+// strong one is past the right edge, pink with peach where it runs hottest;
+// the one past the left is a faint echo. Lengths are in image heights.
+const canvas = document.querySelector("canvas");
+const [W, H] = [canvas.width, canvas.height];
+const PAPER = [252, 241, 244];
+const PINK = [240, 120, 166];
+const PEACH = [255, 190, 150];
+const TIME = 7;
+
+const fract = (x) => x - Math.floor(x);
+const mix = (a, b, t) => a + (b - a) * t;
+const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function hash(x, y) {
+  let [a, b, c] = [fract(x * 0.1031), fract(y * 0.1031), fract(x * 0.1031)];
+  const d = a * (b + 33.33) + b * (c + 33.33) + c * (a + 33.33);
+  a += d; b += d; c += d;
+  return fract((a + b) * c);
+}
+function noise(x, y) {
+  const [ix, iy] = [Math.floor(x), Math.floor(y)];
+  let [fx, fy] = [x - ix, y - iy];
+  fx = fx * fx * (3 - 2 * fx);
+  fy = fy * fy * (3 - 2 * fy);
+  return mix(mix(hash(ix, iy), hash(ix + 1, iy), fx), mix(hash(ix, iy + 1), hash(ix + 1, iy + 1), fx), fy);
+}
+const rings = (r, t) => mix(0.62, 1, 0.5 + 0.5 * Math.sin(r * 13 - t * 0.3));
+
+const ctx = canvas.getContext("2d");
+const image = ctx.createImageData(W, H);
+const wide = W / H;
+for (let y = 0; y < H; y++) {
+  for (let x = 0; x < W; x++) {
+    const [px, py] = [x / H, y / H];
+    const warp = (noise(px * 1.1 + TIME * 0.04, py * 1.1 + TIME * 0.04) - 0.5) * 0.16;
+    const far = Math.hypot(px - (wide + 0.35), (py - 0.62) * 0.9) + warp;
+    const near = Math.hypot(px + 0.4, (py - 0.05) * 0.9) + warp;
+    const heat = (1 - smoothstep(0.85, 1.75, far)) * rings(far, TIME) + 0.5 * (1 - smoothstep(0.4, 1.0, near)) * rings(near, TIME + 40);
+    const core = 1 - smoothstep(0.4, 1.05, far);
+    const warm = smoothstep(0.7, 1, heat) * core;
+    let alpha = smoothstep(0, 0.9, heat) * 0.9;
+
+    const grain = hash(x + 37, y + 91) - 0.5;
+    alpha = Math.min(alpha * (1 + grain * 0.7), 1);
+    const speck = Math.abs(grain) * 0.1;
+    const cover = alpha + speck - alpha * speck;
+    const i = (y * W + x) * 4;
+    for (let k = 0; k < 3; k++) {
+      const colour = mix(PINK[k], PEACH[k], warm);
+      image.data[i + k] = colour * alpha * (1 - speck) + (grain >= 0 ? 255 * speck : 0) + PAPER[k] * (1 - cover);
+    }
+    image.data[i + 3] = 255;
+  }
+}
+ctx.putImageData(image, 0, 0);
+</script>
