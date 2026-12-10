@@ -6,6 +6,8 @@ import { esc, truncate } from "../lib/card.js";
 import { hour12, hourCounts, placeName, zoned } from "../lib/time.js";
 import { persona } from "../cards/hours.js";
 import { clockCard } from "../cards/clock.js";
+import { calendarCard } from "../cards/calendar.js";
+import { mix } from "../lib/themes.js";
 
 const days = (counts, start = "2026-01-01") =>
   counts.map((count, i) => {
@@ -91,4 +93,21 @@ test("clock hands start at the right angles", () => {
   assert.match(svg, /rotate\(180\.00\)/); // minute hand at thirty
   assert.match(svg, /Probably awake/);
   assert.match(clockCard(Date.UTC(2026, 0, 15, 3, 0, 0), "UTC", resolveTheme({}), {}), /Probably asleep/);
+});
+
+test("colours mix to solid hex", () => {
+  assert.equal(mix("#000000", "#ffffff", 0.5), "#808080");
+  assert.equal(mix("#fff", "#ff0000", 1), "#ff0000");
+});
+
+test("3d calendar draws one tile per day and a column per active day", () => {
+  // 40 days ending on a Saturday, every fourth one active.
+  const days = Array.from({ length: 40 }, (_, i) => ({ date: new Date(Date.UTC(2026, 10, 1 + i)).toISOString().slice(0, 10), count: i % 4 ? 0 : i + 1 }));
+  const svg = calendarCard({ days }, resolveTheme({}), {});
+  assert.equal(svg.match(/<path class="a\d"/g).length, 40);
+  assert.equal(svg.match(/<path class="b\d"/g).length, 10);
+  assert.match(svg, /width="460" height="190"/);
+  assert.match(svg, /Highest<\/text><text[^>]*>37</);
+  assert.match(calendarCard({ days }, resolveTheme({}), { range: "year" }), /width="800" height="300"/);
+  assert.match(calendarCard({ days: [] }, resolveTheme({}), {}), /Nothing here yet/);
 });

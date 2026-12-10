@@ -2,7 +2,7 @@
 
 小札, "small card".
 
-Minimal stat cards for your GitHub README that stay up. Eleven cards, fourteen
+Minimal stat cards for your GitHub README that stay up. Twelve cards, fourteen
 themes, no dependencies, one small Vercel project.
 
 | Card | URL | Shows |
@@ -16,6 +16,7 @@ themes, no dependencies, one small Vercel project.
 | Streak | `/api/streak?user=you` | Total contributions, current and longest streak |
 | Activity | `/api/activity?user=you` | Contributions per day for the last 31 days |
 | Heatmap | `/api/heatmap?user=you` | The last year of contributions |
+| Calendar | `/api/heatmap?user=you&style=3d` | Half a year of contributions as columns, with streaks and daily figures |
 | Now playing | `/api/lastfm?user=your-lastfm-name` | Your current or last Last.fm track, with its cover |
 | Repo | `/api/repo?user=you&repo=name` | One repository: description, language, stars, forks |
 
@@ -54,6 +55,7 @@ To follow the viewer's GitHub light or dark mode, use two themes:
 | `radius` | Corner radius, 0 to 40 |
 | `hide_rank=1` | Stats: remove the grade ring |
 | `count` `hide` | Languages and artists: how many to show (1 to 10). Languages: a comma list to leave out |
+| `style` `range` | Heatmap: `style=3d` draws it as columns with your streaks beside it; `range=year` widens that to the whole year |
 | `tz` | Local time and commit clock: an IANA time zone such as `Asia/Kolkata` |
 | `label` `sleep` | Local time: the place name to show, and sleeping hours such as `sleep=1-9` or `sleep=off` |
 | `period` | Artists: `7day`, `1month`, `3month`, `6month`, `12month` or `overall` |

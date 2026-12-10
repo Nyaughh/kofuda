@@ -13,6 +13,7 @@ const CARDS = [
   { id: "streak", name: "Streak", about: "Current, longest and total", alt: "Contribution streak" },
   { id: "activity", name: "Activity", about: "Contributions per day, last 31 days", alt: "Contribution activity" },
   { id: "heatmap", name: "Heatmap", about: "The last year", alt: "Contribution heatmap" },
+  { id: "calendar", path: "heatmap", extra: { style: "3d" }, name: "Calendar", about: "Half a year as columns, with your streaks. Add range=year for the whole year", alt: "Contribution calendar" },
   { id: "repo", name: "Repo", about: "Any repository, most starred by default", alt: "Repository" },
 ];
 const USER = /^[a-z\d](?:[a-z\d-]{0,38})$/i;
@@ -40,10 +41,11 @@ function cardUrl(card, { absolute = false } = {}) {
     p.set("user", state.user);
   }
   if (card.tz && state.tz) p.set("tz", state.tz);
+  for (const [k, v] of Object.entries(card.extra || {})) p.set(k, v);
   p.set("theme", state.theme);
   if (!state.border) p.set("hide_border", "1");
   if (state.transparent) p.set("bg", "transparent");
-  return `${absolute ? location.origin : ""}/api/${card.id}?${p}`;
+  return `${absolute ? location.origin : ""}/api/${card.path || card.id}?${p}`;
 }
 
 function readmeBlock() {
