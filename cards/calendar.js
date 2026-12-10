@@ -69,15 +69,23 @@ export function calendarCard(p, t, q = {}) {
   const oy = 48 + (H - 18 - 48 - (bottom - top)) / 2 - top;
 
   const run = streaks(p.days);
-  const tx = PAD + (WEEKS + 7) * A + (year ? 48 : 22);
-  const ty = year ? 128 : 72;
-  const group = (y, name, label, rows) =>
-    `${icon(name, tx, y - 12.5, t.accent)}<text class="l" x="${tx + 24}" y="${y}">${label}</text>` +
-    rows.map(([k, v], i) => `<text class="m" x="${tx + 24}" y="${y + 19 + i * 17}">${k}</text><text class="x" x="${tx + 84}" y="${y + 19 + i * 17}">${v}</text>`).join("");
+  // The same rows as the stats card: icon, label, value, all one size.
+  const tx = PAD + (WEEKS + 7) * A + (year ? 48 : 14);
+  const ty = (48 + H - 18) / 2 - 33;
+  const rows = [
+    ["flame", "Current Streak:", days(run.current.length)],
+    ["trophy", "Best Streak:", days(run.longest.length)],
+    ["star", "Busiest Day:", comma(most)],
+    ["commit", "Daily Average:", (total / shown.length).toFixed(2)],
+  ]
+    .map(([name, label, value], i) => {
+      const y = ty + i * 25;
+      return `${icon(name, tx, y - 12.5, t.accent)}<text class="l" x="${tx + 26}" y="${y}">${label}</text><text class="l" x="${tx + 138}" y="${y}">${value}</text>`;
+    })
+    .join("");
 
   const body = `<g transform="translate(${n(ox)} ${n(oy)})">${tiles}</g>
-${group(ty, "flame", "Streak", [["Current", days(run.current.length)], ["Best", days(run.longest.length)]])}
-${group(ty + 62, "commit", "Per day", [["Highest", comma(most)], ["Average", (total / shown.length).toFixed(2)]])}`;
+${rows}`;
 
   return card({ w: W, h: H, t, title, subtitle: `${comma(total)} in the last ${year ? "year" : "6 months"}`, defs: `<style>${css}</style>`, body });
 }

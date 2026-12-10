@@ -107,7 +107,7 @@ test("3d calendar draws one tile per day and a column per active day", () => {
   assert.equal(svg.match(/<path class="a\d"/g).length, 40);
   assert.equal(svg.match(/<path class="b\d"/g).length, 10);
   assert.match(svg, /width="460" height="190"/);
-  assert.match(svg, /Highest<\/text><text[^>]*>37</);
+  assert.match(svg, /Busiest Day:<\/text><text[^>]*>37</);
   assert.match(calendarCard({ days }, resolveTheme({}), { range: "year" }), /width="800" height="300"/);
   assert.match(calendarCard({ days: [] }, resolveTheme({}), {}), /Nothing here yet/);
 });
