@@ -19,12 +19,13 @@ themes, no dependencies, one small Vercel project.
 | Now playing | `/api/lastfm?user=your-lastfm-name` | Your current or last Last.fm track, with its cover |
 | Repo | `/api/repo?user=you&repo=name` | One repository: description, language, stars, forks |
 
-The site at the root of a deployment has live previews and copy-paste snippets.
+Live previews and copy-paste snippets: **[kofuda.lh3k.dev](https://kofuda.lh3k.dev)**.
+Use that instance, or host your own (below).
 
 ## Use it
 
 ```md
-![GitHub stats](https://YOUR-DEPLOYMENT.vercel.app/api/stats?user=you&theme=light)
+![GitHub stats](https://kofuda.lh3k.dev/api/stats?user=you&theme=light)
 ```
 
 Themes: `light` (default), `dark`, `cute`, `cute-dark`, `matcha`, `lavender`,
@@ -35,8 +36,8 @@ To follow the viewer's GitHub light or dark mode, use two themes:
 
 ```html
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://YOUR-DEPLOYMENT.vercel.app/api/stats?user=you&theme=dark" />
-  <img src="https://YOUR-DEPLOYMENT.vercel.app/api/stats?user=you&theme=light" alt="GitHub stats" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://kofuda.lh3k.dev/api/stats?user=you&theme=dark" />
+  <img src="https://kofuda.lh3k.dev/api/stats?user=you&theme=light" alt="GitHub stats" />
 </picture>
 ```
 
